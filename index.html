@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SentiEmo – Emotion tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 12px;
+      background: radial-gradient(circle at top, #4f46e5, #020617);
+      color: #0f172a;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: #f9fafb;
+      border-radius: 22px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.7);
+      overflow: hidden;
+    }
+
+    .app-header {
+      padding: 16px 20px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      background: linear-gradient(120deg, #111827, #312e81);
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 25% 0%, #f97316, #22c55e);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.7);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: #cbd5f5;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: rgba(15, 23, 42, 0.5);
+      color: #e5e7eb;
+    }
+
+    .app-body {
+      padding: 18px 20px 20px;
+    }
+
+    .main-heading {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+
+    .main-sub {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 16px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+      padding: 14px 14px 16px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .card p.sub {
+      font-size: 0.82rem;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      padding: 10px 12px;
+      resize: vertical;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.35);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-text {
+      font-size: 0.78rem;
+      color: #4b5563;
+    }
+
+    .small-text {
+      font-size: 0.76rem;
+      color: #6b7280;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease,
+        box-shadow 0.15s ease, color 0.15s ease;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: #4f46e5;
+      color: #f9fafb;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.6);
+    }
+
+    .btn-primary:hover {
+      background: #4338ca;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3);
+    }
+
+    button:disabled {
+      background: #9ca3af;
+      color: #f3f4f6;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loader {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .error-text {
+      font-size: 0.8rem;
+      color: #b91c1c;
+      margin-top: 6px;
+    }
+
+    /* OUTPUT STYLES */
+
+    .output-line {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .output-line span.label {
+      font-weight: 600;
+    }
+
+    .box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      font-size: 0.85rem;
+      color: #374151;
+    }
+
+    .box-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .preformatted {
+      white-space: pre-line; /* preserve line breaks from backend text */
+    }
+
+    .emoji-text {
+      font-size: 1.1rem;
+      margin-top: 4px;
+    }
+
+    .emoji-caption {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .emergency-box {
+      border-left: 4px solid #f97316;
+    }
+
+    .raw-json-wrapper {
+      margin-top: 6px;
+    }
+
+    .raw-json-toggle {
+      font-size: 0.78rem;
+      color: #4f46e5;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+
+    .raw-json {
+      margin-top: 4px;
+      padding: 8px;
+      border-radius: 10px;
+      background: #111827;
+      color: #e5e7eb;
+      font-size: 0.7rem;
+      max-height: 150px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .note {
+      font-size: 0.76rem;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div>
+          <div class="brand-title">SentiEmo</div>
+          <div class="brand-sub">Emotion tracker · Mental health text analyzer</div>
+        </div>
+      </div>
+      <div class="badge">Backend: Hugging Face · /predict API</div>
+    </header>
+
+    <!-- BODY -->
+    <div class="app-body">
+      <h1 class="main-heading">Emotion tracker</h1>
+      <p class="main-sub">
+        Describe your feelings in your own words, and SentiEmo will detect the emotion,
+        analyse your mental health cues, check for emergency signals, and share
+        a motivational quote exactly as defined in your backend.
+      </p>
+
+      <div class="layout">
+        <!-- LEFT: INPUT -->
+        <div class="card">
+          <h2>Describe how you feel today.</h2>
+          <p class="sub">
+            Type or paste any message (for example, what a student might send). The text is sent
+            to your Hugging Face backend for analysis and is not stored by this demo.
+          </p>
+
+          <form id="analyze-form">
+            <div class="field-label">Your message</div>
+            <textarea
+              id="user-text"
+              placeholder="Example: I am feeling very stressed and anxious about my exams. I don't feel like I can do anything right now..."
+              required
+            ></textarea>
+
+            <div class="controls-row">
+              <span id="char-count" class="small-text">0 characters</span>
+              <div class="btn-group">
+                <button type="button" id="clear-btn" class="btn-secondary">
+                  Clear
+                </button>
+                <button type="submit" id="analyze-btn" class="btn-primary">
+                  <span id="btn-icon">🔍</span>
+                  <span id="btn-label">Analyze</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="controls-row" style="margin-top:4px;">
+              <span id="status-text" class="status-text"></span>
+            </div>
+
+            <div id="error-text" class="error-text"></div>
+          </form>
+
+          <p class="note">
+            Note: The first request after some time may take a few seconds if the Hugging Face Space is waking up.
+          </p>
+        </div>
+
+        <!-- RIGHT: OUTPUT -->
+        <div class="card">
+          <h2>Analysis result</h2>
+          <p class="sub">
+            The output below is printed directly from your <code>/predict</code> API:
+            detected emotion, mental-health message, motivational quote, emergency text (when needed),
+            and emoji behaviour.
+          </p>
+
+          <div class="output-line">
+            <span class="label">Detected Emotion:</span>
+            <span id="emotion-label">—</span>
+          </div>
+
+          <div class="output-line">
+            <span class="label">Mental health status:</span>
+            <span id="mh-status">—</span>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Mental health message (from API)</div>
+            <div id="mh-message" class="preformatted">
+              —
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Motivational quote (from API)</div>
+            <div id="quote" class="preformatted">
+              —
+            </div>
+          </div>
+
+          <div class="box emergency-box">
+            <div class="box-title">Emergency / crisis message (from API)</div>
+            <div id="emergency-text" class="preformatted">
+              No emergency message returned yet.
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Emoji behaviour (from API)</div>
+            <div id="emoji-info" class="emoji-text">—</div>
+            <div id="emoji-mood" class="emoji-caption">No emoji analysis yet.</div>
+          </div>
+
+          <div class="box raw-json-wrapper">
+            <span id="toggle-json" class="raw-json-toggle">Show technical JSON details</span>
+            <div id="raw-json-container" style="display:none;">
+              <div id="raw-json" class="raw-json">
+                Waiting for first analysis…
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT: connect frontend to backend URL -->
+  <script>
+    // Your backend URL
+    const API_URL = "https://taskeen9-modelemotion.hf.space/predict";
+
+    // DOM elements
+    const form = document.getElementById("analyze-form");
+    const textarea = document.getElementById("user-text");
+    const charCount = document.getElementById("char-count");
+    const statusText = document.getElementById("status-text");
+    const errorText = document.getElementById("error-text");
+    const analyzeBtn = document.getElementById("analyze-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const btnIcon = document.getElementById("btn-icon");
+    const btnLabel = document.getElementById("btn-label");
+
+    const emotionLabelEl = document.getElementById("emotion-label");
+    const mhStatusEl = document.getElementById("mh-status");
+    const mhMessageEl = document.getElementById("mh-message");
+    const quoteEl = document.getElementById("quote");
+    const emergencyTextEl = document.getElementById("emergency-text");
+    const emojiInfoEl = document.getElementById("emoji-info");
+    const emojiMoodEl = document.getElementById("emoji-mood");
+    const rawJsonContainer = document.getElementById("raw-json-container");
+    const rawJsonEl = document.getElementById("raw-json");
+    const toggleJsonBtn = document.getElementById("toggle-json");
+
+    // Defaults for reset
+    const defaultOutputs = {
+      emotion: "—",
+      mhStatus: "—",
+      mhMessage: "—",
+      quote: "—",
+      emergency: "No emergency message returned yet.",
+      emojiInfo: "—",
+      emojiMood: "No emoji analysis yet.",
+      rawJson: "Waiting for first analysis…",
+    };
+
+    // Live character count
+    textarea.addEventListener("input", () => {
+      charCount.textContent = textarea.value.length + " characters";
+    });
+
+    // Toggle raw JSON visibility
+    toggleJsonBtn.addEventListener("click", () => {
+      const isHidden = rawJsonContainer.style.display === "none";
+      rawJsonContainer.style.display = isHidden ? "block" : "none";
+      toggleJsonBtn.textContent = isHidden
+        ? "Hide technical JSON details"
+        : "Show technical JSON details";
+    });
+
+    // Clear button: reset input AND outputs
+    clearBtn.addEventListener("click", () => {
+      textarea.value = "";
+      charCount.textContent = "0 characters";
+      errorText.textContent = "";
+      statusText.textContent = "";
+
+      emotionLabelEl.textContent = defaultOutputs.emotion;
+      mhStatusEl.textContent = defaultOutputs.mhStatus;
+      mhMessageEl.textContent = defaultOutputs.mhMessage;
+      quoteEl.textContent = defaultOutputs.quote;
+      emergencyTextEl.textContent = defaultOutputs.emergency;
+      emojiInfoEl.textContent = defaultOutputs.emojiInfo;
+      emojiMoodEl.textContent = defaultOutputs.emojiMood;
+      rawJsonEl.textContent = defaultOutputs.rawJson;
+      textarea.focus();
+    });
+
+    function setLoading(isLoading) {
+      if (isLoading) {
+        analyzeBtn.disabled = true;
+        btnIcon.innerHTML = "";
+        const loader = document.createElement("div");
+        loader.className = "loader";
+        btnIcon.appendChild(loader);
+        btnLabel.textContent = "Analyzing…";
+        statusText.textContent =
+          "Contacting SentiEmo backend… (if this is the first request after a while, the Space may take a few seconds to wake up)";
+      } else {
+        analyzeBtn.disabled = false;
+        btnIcon.textContent = "🔍";
+        btnLabel.textContent = "Analyze";
+        statusText.textContent = "";
+      }
+    }
+
+    function safeGet(obj, path, fallback = "—") {
+      try {
+        const parts = path.split(".");
+        let cur = obj;
+        for (const p of parts) {
+          if (!cur || typeof cur !== "object") return fallback;
+          cur = cur[p];
+        }
+        return cur ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorText.textContent = "";
+      statusText.textContent = "";
+
+      const text = textarea.value.trim();
+      if (!text) {
+        errorText.textContent = "Please describe how you feel before clicking Analyze.";
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        // Payload exactly as your api.py expects
+        const payload = { text: text };
+
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          throw new Error("Server error: " + response.status + " " + response.statusText);
+        }
+
+        const data = await response.json();
+
+        // Show raw JSON exactly as returned
+        rawJsonEl.textContent = JSON.stringify(data, null, 2);
+
+        // Map fields exactly to your api.py structure:
+        // {
+        //   "input_text": text,
+        //   "emotion": { "label_id": ..., "label_name": ... },
+        //   "mental_health_status": mental_status,
+        //   "mental_health_message": mental_msg,
+        //   "emoji_analysis": emoji_info,
+        //   "motivational_quote": quote,
+        //   "emergency": { "is_emergency": is_emergency, "message": emergency_msg }
+        // }
+
+        const emotionName = safeGet(data, "emotion.label_name", "—");
+        const mhStatus = safeGet(data, "mental_health_status", "—");
+        const mhMessage = safeGet(data, "mental_health_message", "");
+        const quote = safeGet(data, "motivational_quote", "");
+        const emojiAnalysis = safeGet(data, "emoji_analysis", {});
+        const emergency = safeGet(data, "emergency", {});
+
+        // Detected Emotion
+        emotionLabelEl.textContent = emotionName;
+
+        // Mental health status
+        mhStatusEl.textContent = mhStatus;
+
+        // Mental health message (exact)
+        mhMessageEl.textContent = mhMessage || "—";
+
+        // Motivational quote (exact)
+        quoteEl.textContent = quote || "—";
+
+        // Emoji analysis
+        if (emojiAnalysis && typeof emojiAnalysis === "object") {
+          const hasEmoji = emojiAnalysis.has_emoji;
+          const emojiList = emojiAnalysis.emoji_list || [];
+          const emojiMood = emojiAnalysis.emoji_mood;
+
+          if (hasEmoji && Array.isArray(emojiList) && emojiList.length > 0) {
+            emojiInfoEl.textContent = emojiList.join(" ");
+          } else {
+            emojiInfoEl.textContent = "No emojis detected in this text.";
+          }
+
+          if (emojiMood) {
+            emojiMoodEl.textContent = "Emoji mood detected: " + emojiMood;
+          } else {
+            emojiMoodEl.textContent = "Emoji mood not detected.";
+          }
+        } else {
+          emojiInfoEl.textContent = defaultOutputs.emojiInfo;
+          emojiMoodEl.textContent = defaultOutputs.emojiMood;
+        }
+
+        // Emergency message
+        const isEmergency = emergency && emergency.is_emergency;
+        const emergencyMsg = emergency && emergency.message;
+
+        if (isEmergency) {
+          emergencyTextEl.textContent =
+            emergencyMsg ||
+            "An emergency flag was triggered, but no message was provided by the backend.";
+        } else {
+          if (emergencyMsg) {
+            emergencyTextEl.textContent = emergencyMsg;
+          } else {
+            emergencyTextEl.textContent =
+              "No emergency keywords detected in this text by the backend.";
+          }
+        }
+
+        statusText.textContent = "Analysis complete ✔";
+      } catch (err) {
+        console.error(err);
+        errorText.textContent =
+          "Could not reach the backend. If this is the first request after a long time, the Space may be waking up. Please try again after a few seconds.";
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
